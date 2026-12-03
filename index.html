@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DELE Studio · Luyện thi DELE A1–B2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6ef; --card:#ffffff; --ink:#1d2433; --mut:#5d6578; --line:#e6dfd2;
+  --navy:#1f2a44; --red:#c8442e; --red2:#a9361f; --gold:#e8a317; --ok:#1f8a5b; --okbg:#e6f5ed; --bad:#c23a3a; --badbg:#fdeaea; --soft:#f3ece0;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 .5em;color:var(--navy)}
+h1{font-size:1.9rem} h2{font-size:1.45rem} h3{font-size:1.15rem}
+button{font:inherit;cursor:pointer}
+a{color:var(--red2)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header.top{background:var(--navy);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.25rem;letter-spacing:.2px}
+.brand b{color:var(--gold)}
+.lv{display:flex;gap:6px;margin-left:auto}
+.lv button{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600}
+.lv button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:19}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}
+nav.tabs button.on{color:var(--red2);border-bottom-color:var(--red)}
+main{padding:22px 0 60px;min-height:70vh}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.hero{background:linear-gradient(135deg,var(--navy),#33427a);color:#fff;border-radius:18px;padding:26px;margin-bottom:18px}
+.hero h1{color:#fff;margin-bottom:.3em}.hero p{margin:.3em 0;color:#dfe5f7}
+.pill{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:600;color:var(--navy)}
+.pill.red{background:#fbe3dd;color:var(--red2)}.pill.ok{background:var(--okbg);color:var(--ok)}
+.btn{background:var(--red);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:600}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.small{padding:5px 11px;font-size:.88rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+table.t{border-collapse:collapse;width:100%;font-size:.95rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+table.t th{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.doc{background:#fffdf8;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;white-space:pre-line;margin:8px 0;font-family:Georgia,"Times New Roman",serif;font-size:1.02rem}
+.item{padding:10px 0;border-top:1px dashed var(--line)}
+.item .q{font-weight:600;margin-bottom:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt input{margin-top:5px}
+.item.ok .opt.sel{background:var(--okbg)}.item.bad .opt.sel{background:var(--badbg)}
+.item.bad .opt.right{background:var(--okbg);outline:1px solid var(--ok)}
+.why{font-size:.9rem;color:var(--mut);margin-top:6px;padding:6px 10px;background:var(--soft);border-radius:8px}
+select.sel{font:inherit;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:#fff;min-width:90px}
+.timer{font-variant-numeric:tabular-nums;background:var(--navy);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
+.timer.low{background:var(--bad)}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--red)}
+.bar.g>i{background:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.audio{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.tx{display:none;white-space:pre-line;margin-top:8px;font-size:.95rem}
+.tx.show{display:block}
+textarea{width:100%;min-height:190px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:vertical;background:#fff}
+.wc{font-weight:600}.wc.ok{color:var(--ok)}.wc.bad{color:var(--bad)}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px 4px 3px 0;font-size:.9rem}
+.rub{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:8px 0}
+.rub .sc{display:flex;gap:4px}
+.rub label{border:1.5px solid var(--line);border-radius:8px;padding:2px 10px;cursor:pointer;font-weight:600}
+.rub input{display:none}.rub input:checked+span{color:#fff}
+.rub label:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.flash{text-align:center;padding:30px 16px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.flash .es{font-family:Fraunces,Georgia,serif;font-size:2rem;color:var(--navy)}
+.flash .vi{font-size:1.25rem;color:var(--red2);font-weight:600}
+details.card>summary{cursor:pointer;font-weight:600;color:var(--navy)}
+details.card[open]>summary{margin-bottom:10px}
+.notice{background:#fff7e0;border:1px solid #f0d890;border-radius:10px;padding:10px 12px;font-size:.92rem}
+.big{font-family:Fraunces,Georgia,serif;font-size:2.2rem;color:var(--navy)}
+.kpi{display:flex;gap:14px;flex-wrap:wrap}.kpi>div{flex:1;min-width:140px;background:var(--soft);border-radius:12px;padding:12px}
+.kpi small{color:var(--mut);display:block}
+.muted{color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--mut);font-size:.88rem}
+.modal{position:fixed;inset:0;background:rgba(20,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal>div{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}
+@media(max-width:560px){h1{font-size:1.5rem}.lv{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">DELE <b>Studio</b></div>
+  <div class="lv" id="lv"></div>
+</div></header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="main"></div></main>
+<footer><div class="wrap">DELE Studio · Bài luyện tự soạn theo cấu trúc DELE (Instituto Cervantes). Không phải đề thi chính thức. Tiến độ được lưu trong trình duyệt của bạn.</div></footer>
+<script src="data_a1.js"></script>
+<script src="data_a2.js"></script>
+<script src="data_b1.js"></script>
+<script src="data_b2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
