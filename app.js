@@ -4,7 +4,7 @@ const D = window.DELE_DATA, LV = ['A1','A2','B1','B2'];
 const SKN = {reading:'Đọc', listening:'Nghe', writing:'Viết', speaking:'Nói'};
 const SKES = {reading:'Comprensión de lectura', listening:'Comprensión auditiva', writing:'Expresión e interacción escritas', speaking:'Expresión e interacción orales'};
 const GROUPS = [['reading','writing'],['listening','speaking']];
-const TABS = [['home','Tổng quan'],['reading','Đọc'],['listening','Nghe'],['writing','Viết'],['speaking','Nói'],['vocab','Từ vựng'],['grammar','Ngữ pháp'],['mock','Thi thử'],['progress','Tiến độ'],['sources','Tài liệu chính thức']];
+const TABS = [['home','Tổng quan'],['reading','Đọc'],['listening','Nghe'],['writing','Viết'],['speaking','Nói'],['vocab','Từ vựng'],['grammar','Ngữ pháp'],['culture','Khám phá'],['music','Âm nhạc'],['mock','Thi thử'],['progress','Tiến độ'],['sources','Tài liệu chính thức']];
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -93,7 +93,7 @@ function go(view){
 function render(){
   const m = $('#main'), v = S.view;
   if(S.sess){ return renderSess(); }
-  ({home, reading: taskList, listening: taskList, writing: taskList, speaking: taskList, vocab, grammar, mock, progress, sources}[v])(m, v);
+  ({home, reading: taskList, listening: taskList, writing: taskList, speaking: taskList, vocab, grammar, mock, progress, sources, culture, music}[v])(m, v);
 }
 
 /* ---------- HOME ---------- */
@@ -151,9 +151,22 @@ function taskList(m, skill){
         '<p class="muted" style="font-size:.92rem">'+(skill==='reading'||skill==='listening'?itemCount(skill,t)+' câu':skill==='writing'?esc(t.minW+'–'+t.maxW+' từ'):esc((t.prep?t.prep+' phút chuẩn bị · ':'')+t.time+' phút nói'))+'</p>'+
         '<button class="btn" data-act="start" data-skill="'+skill+'" data-id="'+t.id+'">Làm bài</button></div>';
     }).join('')+'</div>'+
-    '<p><button class="btn ghost" data-act="startAll" data-skill="'+skill+'">Làm tất cả '+tasks.length+' bài liền (có đồng hồ)</button></p>';
+    '<p><button class="btn" data-act="startAll" data-skill="'+skill+'">Tạo 1 đề ngẫu nhiên đúng cỡ đề thật (có đồng hồ)</button> <button class="btn ghost" data-act="nextTodo" data-skill="'+skill+'">Bài chưa làm tiếp theo</button></p>';
   const vs = $('#voiceSel'); if(vs) vs.onchange = () => { settings.voice = vs.value; store.set('settings', settings); };
   const rs = $('#rateSel'); if(rs) rs.oninput = () => { settings.rate = parseFloat(rs.value); $('#rateVal').textContent = settings.rate; store.set('settings', settings); };
+}
+
+/* ---------- exam-size subset ---------- */
+function examSubset(skill){
+  const all = L()[skill].slice(), sp = L().spec.skills[skill];
+  for(let i = all.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const out = []; let n = 0;
+  const byItems = skill === 'reading' || skill === 'listening';
+  for(const t of all){
+    if(byItems ? n >= sp.items : out.length >= sp.tasks) break;
+    out.push(t); n += byItems ? itemCount(skill,t) : 1;
+  }
+  return out.length ? out : all.slice(0,1);
 }
 
 /* ---------- SESSION START ---------- */
@@ -390,7 +403,7 @@ function mock(m){
 }
 function mockRunSkill(){
   const mk = S.mock, skill = mk.skills[mk.i];
-  startSession(skill, L()[skill], {timed:true, mockLabel:'Thi thử ('+(mk.i+1)+'/'+mk.skills.length+')', mockNext:true});
+  startSession(skill, examSubset(skill), {timed:true, mockLabel:'Thi thử ('+(mk.i+1)+'/'+mk.skills.length+')', mockNext:true});
 }
 function skillPct(){
   const s = S.sess;
@@ -446,6 +459,32 @@ function sources(m){
    '<div class="card"><h3>Gợi ý phương pháp</h3><ul><li>Mỗi tuần: ít nhất 2 bài Đọc, 2 bài Nghe, 2 bài Viết, 2 bài Nói và ôn thẻ từ vựng hằng ngày.</li><li>Sau khi nộp bài, đọc giải thích của câu sai và ghi lại 3 lỗi/từ mới vào sổ tay.</li><li>Cứ 2 tuần làm một lần thi thử Nhóm 1 và Nhóm 2 để theo dõi tiến bộ.</li><li>Tìm người bản ngữ hoặc giáo viên chấm bài Viết/Nói; tự chấm dễ cho điểm quá cao.</li></ul></div>';
 }
 
+/* ---------- CULTURE ---------- */
+function culture(m){
+  const CS = window.CULTURE || [], cats = window.CULTURE_CATS || {}, f = S.cf || 'all', read = store.get('cread', {});
+  const list = CS.filter(c => (f === 'all' || c.cat === f));
+  const nRead = CS.filter(c => read[c.id]).length;
+  m.innerHTML = '<h2>Khám phá thế giới nói tiếng Tây Ban Nha</h2><p class="muted">'+CS.length+' bài đọc ngắn về phong tục, món ăn, truyện lạ và điều hay ho. Đã đọc '+nRead+'/'+CS.length+'. Có bản tóm tắt tiếng Việt và từ vựng; bấm “Nghe” để TTS đọc.</p>'+
+    '<div class="row" style="margin-bottom:12px"><button class="btn small '+(f==='all'?'':'ghost')+'" data-act="cfilter" data-f="all">Tất cả</button>'+Object.keys(cats).map(k => '<button class="btn small '+(f===k?'':'ghost')+'" data-act="cfilter" data-f="'+k+'">'+cats[k]+'</button>').join('')+'</div>'+
+    list.map(c => '<div class="card"><span class="pill">'+esc(cats[c.cat])+'</span> <span class="pill">'+esc(c.country)+'</span> <span class="pill red">'+esc(c.lv)+'</span>'+(read[c.id]?' <span class="pill ok">Đã đọc</span>':'')+
+      '<h3 style="margin-top:8px">'+esc(c.title)+'</h3><p>'+esc(c.es)+'</p>'+
+      '<details><summary>Tóm tắt tiếng Việt & từ vựng</summary><p class="muted">'+esc(c.vi)+'</p><ul>'+c.words.map(w => '<li><b>'+esc(w[0])+'</b> — '+esc(w[1])+'</li>').join('')+'</ul></details>'+
+      '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-act="cspeak" data-id="'+c.id+'">▶ Nghe</button><button class="btn small ghost" data-act="cstop">■ Dừng</button><span class="sp"></span><button class="btn small '+(read[c.id]?'ghost':'')+'" data-act="cread" data-id="'+c.id+'">'+(read[c.id]?'Bỏ đánh dấu':'Đánh dấu đã đọc')+'</button></div></div>').join('');
+}
+
+/* ---------- MUSIC ---------- */
+function music(m){
+  const MS = window.MUSIC || [], f = S.mf || 'all';
+  const list = MS.filter(a => f === 'all' || (f === 'fav' && a.fav));
+  const q = x => encodeURIComponent(x);
+  m.innerHTML = '<h2>Nhạc pop tiếng Tây Ban Nha</h2><p class="notice">Vì lý do bản quyền, app <b>không chép lời bài hát</b>. Mỗi nghệ sĩ có tiểu sử, bài tiêu biểu, từ vựng và liên kết mở lời/nghe nhạc trên trang hợp pháp (Genius, YouTube, Spotify).</p>'+
+    '<div class="row" style="margin-bottom:12px"><button class="btn small '+(f==='all'?'':'ghost')+'" data-act="mfilter" data-f="all">Tất cả ('+MS.length+')</button><button class="btn small '+(f==='fav'?'':'ghost')+'" data-act="mfilter" data-f="fav">★ Bạn thích</button></div>'+
+    list.map(a => '<div class="card"><h3>'+(a.fav?'★ ':'')+esc(a.name)+' <span class="pill">'+esc(a.country)+'</span></h3><p class="muted">'+esc(a.genre)+'</p><p>'+esc(a.bio)+'</p>'+
+      '<h4>Bài tiêu biểu</h4><ul>'+a.songs.map(s => '<li><b>'+esc(s.t)+'</b>'+(s.note?' — '+esc(s.note):'')+' · <a target="_blank" rel="noopener" href="https://genius.com/search?q='+q(a.name+' '+s.t)+'">lời</a> · <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+q(a.name+' '+s.t)+'">YouTube</a> · <a target="_blank" rel="noopener" href="https://open.spotify.com/search/'+q(a.name+' '+s.t)+'">Spotify</a></li>').join('')+'</ul>'+
+      '<h4>Cách học</h4><p>'+esc(a.tips)+'</p>'+
+      (a.vocab.length?'<h4>Từ vựng gợi ý</h4><p>'+a.vocab.map(w => '<span class="pill">'+esc(w[0])+' = '+esc(w[1])+'</span>').join(' ')+'</p>':'')+'</div>').join('');
+}
+
 /* ---------- EVENTS ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-lv],[data-v],[data-go],[data-act]'); if(!t) return;
@@ -454,7 +493,13 @@ document.addEventListener('click', e => {
   if(t.dataset.go){ go(t.dataset.go); return; }
   const a = t.dataset.act, s = S.sess;
   if(a === 'start'){ const task = L()[t.dataset.skill].find(x => x.id === t.dataset.id); startSession(t.dataset.skill, [task], {timed:false}); }
-  else if(a === 'startAll'){ startSession(t.dataset.skill, L()[t.dataset.skill], {timed:true}); }
+  else if(a === 'startAll'){ startSession(t.dataset.skill, examSubset(t.dataset.skill), {timed:true}); }
+  else if(a === 'nextTodo'){ const sk = t.dataset.skill, doneIds = new Set(hist.filter(h => h.lvl === S.lvl && h.skill === sk && h.taskId).map(h => h.taskId)); const task = L()[sk].find(x => !doneIds.has(x.id)); if(!task){ alert_('Bạn đã làm hết các bài ở mục này. Hãy tạo đề ngẫu nhiên để làm lại!'); } else startSession(sk, [task], {timed:false}); }
+  else if(a === 'cread'){ const id = t.dataset.id, r = store.get('cread', {}); r[id] = !r[id]; store.set('cread', r); const y = window.scrollY; culture($('#main')); window.scrollTo(0,y); }
+  else if(a === 'cfilter'){ S.cf = t.dataset.f; culture($('#main')); }
+  else if(a === 'cspeak'){ const c = window.CULTURE.find(x => x.id === t.dataset.id); if(c) speakLines([c.es]); }
+  else if(a === 'cstop'){ stopSpeak(); }
+  else if(a === 'mfilter'){ S.mf = t.dataset.f; music($('#main')); }
   else if(a === 'back'){ const sk = s ? s.skill : S.view; S.mock = null; go(sk); }
   else if(a === 'submit'){ submitSess(); }
   else if(a === 'testVoice'){ speakLines(['Hola, buenos días. ¿Qué tal estás? Hoy vamos a practicar español.']); }
