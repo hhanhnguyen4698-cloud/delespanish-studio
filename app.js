@@ -1,10 +1,10 @@
 (function(){
 'use strict';
-const D = window.DELE_DATA, LV = ['A1','A2','B1','B2'];
+const D = window.DELE_DATA, LV = ['A1','A2','B1','B2','C1'];
 const SKN = {reading:'Đọc', listening:'Nghe', writing:'Viết', speaking:'Nói'};
 const SKES = {reading:'Comprensión de lectura', listening:'Comprensión auditiva', writing:'Expresión e interacción escritas', speaking:'Expresión e interacción orales'};
 const GROUPS = [['reading','writing'],['listening','speaking']];
-const TABS = [['home','Tổng quan'],['reading','Đọc'],['listening','Nghe'],['writing','Viết'],['speaking','Nói'],['vocab','Từ vựng'],['grammar','Ngữ pháp'],['culture','Khám phá'],['music','Âm nhạc'],['mock','Thi thử'],['progress','Tiến độ'],['sources','Tài liệu chính thức']];
+const TABS = [['home','Tổng quan'],['reading','Đọc'],['listening','Nghe'],['writing','Viết'],['speaking','Nói'],['vocab','Từ vựng'],['grammar','Ngữ pháp'],['verbs','Chia động từ'],['syllabus','Giáo trình'],['culture','Khám phá'],['music','Âm nhạc'],['mock','Thi thử'],['progress','Tiến độ'],['sources','Tài liệu chính thức']];
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -93,7 +93,7 @@ function go(view){
 function render(){
   const m = $('#main'), v = S.view;
   if(S.sess){ return renderSess(); }
-  ({home, reading: taskList, listening: taskList, writing: taskList, speaking: taskList, vocab, grammar, mock, progress, sources, culture, music}[v])(m, v);
+  ({home, reading: taskList, listening: taskList, writing: taskList, speaking: taskList, vocab, grammar, mock, progress, sources, culture, music, verbs, syllabus}[v])(m, v);
 }
 
 /* ---------- HOME ---------- */
@@ -429,15 +429,15 @@ function mockNext(){
 
 /* ---------- PROGRESS ---------- */
 function progress(m){
-  const hs = hist.filter(h => h.lvl === S.lvl), kinds = ['reading','listening','writing','speaking','grammar'];
+  const hs = hist.filter(h => h.lvl === S.lvl), kinds = ['reading','listening','writing','speaking','grammar','verbs'], lab = k => k==='grammar'?'Ngữ pháp':k==='verbs'?'Chia động từ':SKN[k];
   const bars = kinds.map(k => {
     const a = hs.filter(h => h.skill === k); const c = a.reduce((s,h)=>s+h.c,0), n = a.reduce((s,h)=>s+h.n,0);
     const last = a.slice(-5), lc = last.reduce((s,h)=>s+h.c,0), ln = last.reduce((s,h)=>s+h.n,0);
-    return '<tr><td><b>'+(k==='grammar'?'Ngữ pháp':SKN[k])+'</b></td><td style="width:45%"><div class="bar'+(pct(lc,ln)>=60?' g':'')+'"><i style="width:'+pct(lc,ln)+'%"></i></div></td><td>'+(ln?pct(lc,ln)+'%':'—')+'</td><td class="muted">'+a.length+' lượt</td></tr>';
+    return '<tr><td><b>'+lab(k)+'</b></td><td style="width:45%"><div class="bar'+(pct(lc,ln)>=60?' g':'')+'"><i style="width:'+pct(lc,ln)+'%"></i></div></td><td>'+(ln?pct(lc,ln)+'%':'—')+'</td><td class="muted">'+a.length+' lượt</td></tr>';
   }).join('');
   const days = new Set(hist.map(h => new Date(h.t).toDateString())); Object.values(srs).forEach(x => {});
   const nWords = Object.keys(srs).filter(k => k.startsWith(S.lvl+':') && srs[k].box >= 4).length;
-  const recent = hs.slice(-8).reverse().map(h => '<tr><td>'+new Date(h.t).toLocaleDateString('vi-VN')+'</td><td>'+(h.skill==='grammar'?'Ngữ pháp':SKN[h.skill])+'</td><td>'+esc(h.taskId||'')+'</td><td>'+h.c+'/'+h.n+(h.mock?' · thi thử':'')+'</td></tr>').join('');
+  const recent = hs.slice(-8).reverse().map(h => '<tr><td>'+new Date(h.t).toLocaleDateString('vi-VN')+'</td><td>'+lab(h.skill)+'</td><td>'+esc(h.taskId||'')+'</td><td>'+h.c+'/'+h.n+(h.mock?' · thi thử':'')+'</td></tr>').join('');
   const g = (arr) => { const v = arr.map(k => { const a = hs.filter(h=>h.skill===k).slice(-3); const n = a.reduce((s,h)=>s+h.n,0); return n ? a.reduce((s,h)=>s+h.c,0)/n : null; }); return v.every(x => x !== null) ? (v.reduce((a,b)=>a+b,0)/2*50).toFixed(1) : null; };
   const g1 = g(GROUPS[0]), g2 = g(GROUPS[1]);
   m.innerHTML = '<h2>Tiến độ · '+S.lvl+'</h2><div class="kpi"><div><small>Lượt làm bài</small><b>'+hs.length+'</b></div><div><small>Ngày đã học (tổng)</small><b>'+days.size+'</b></div><div><small>Từ đã thuộc</small><b>'+nWords+'/'+L().vocab.length+'</b></div></div><div style="height:12px"></div>'+
@@ -454,7 +454,8 @@ function sources(m){
    '<li><a href="https://examenes.cervantes.es" target="_blank" rel="noopener">examenes.cervantes.es</a> — cổng thi DELE chính thức (đề mẫu, hướng dẫn, đăng ký)</li>'+
    '<li><a href="https://examenes.cervantes.es/sites/default/files/DELE_A2_v2020_Guia_de_examen.pdf" target="_blank" rel="noopener">Guía del examen DELE A2 (PDF)</a></li>'+
    '<li><a href="https://agenda.cervantes.es/sites/default/files/guia_examen_dele_b1_1.pdf" target="_blank" rel="noopener">Guía del examen DELE B1 (PDF)</a></li>'+
-   '<li><a href="https://agenda.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf" target="_blank" rel="noopener">Guía del examen DELE B2 (PDF)</a></li></ul>'+
+   '<li><a href="https://agenda.cervantes.es/sites/default/files/guia_examen_dele_b2_0.pdf" target="_blank" rel="noopener">Guía del examen DELE B2 (PDF)</a></li>'+
+   '<li><a href="https://examenes.cervantes.es/sites/default/files/Guia_examen_dele_c1_2024.pdf" target="_blank" rel="noopener">Guía del examen DELE C1 (PDF)</a></li></ul>'+
    '<p class="muted">Một số liên kết của Instituto Cervantes có thể chuyển hướng hoặc đổi địa chỉ; nếu không mở được, hãy vào trang chủ và tìm “DELE › Preparar el examen”.</p></div>'+
    '<div class="card"><h3>Gợi ý phương pháp</h3><ul><li>Mỗi tuần: ít nhất 2 bài Đọc, 2 bài Nghe, 2 bài Viết, 2 bài Nói và ôn thẻ từ vựng hằng ngày.</li><li>Sau khi nộp bài, đọc giải thích của câu sai và ghi lại 3 lỗi/từ mới vào sổ tay.</li><li>Cứ 2 tuần làm một lần thi thử Nhóm 1 và Nhóm 2 để theo dõi tiến bộ.</li><li>Tìm người bản ngữ hoặc giáo viên chấm bài Viết/Nói; tự chấm dễ cho điểm quá cao.</li></ul></div>';
 }
@@ -485,6 +486,61 @@ function music(m){
       (a.vocab.length?'<h4>Từ vựng gợi ý</h4><p>'+a.vocab.map(w => '<span class="pill">'+esc(w[0])+' = '+esc(w[1])+'</span>').join(' ')+'</p>':'')+'</div>').join('');
 }
 
+
+/* ---------- VERBS ---------- */
+function verbs(m){
+  const V = window.VERBS || [], TLV = window.VERB_TLV, TL = window.VERB_TL, P = window.VERB_PERS;
+  const q = (S.vq || '').toLowerCase(), mode = S.vmode || 'table';
+  const allowed = TLV[S.lvl];
+  const lvOrder = LV.indexOf(S.lvl);
+  const list = V.filter(v => LV.indexOf(v.lv) <= lvOrder && (!q || v.inf.indexOf(q) >= 0 || v.vi.toLowerCase().indexOf(q) >= 0));
+  let h = '<h2>Chia động từ · '+S.lvl+'</h2><p class="muted">'+V.filter(v => LV.indexOf(v.lv) <= lvOrder).length+' động từ thông dụng (đều + bất quy tắc) được chia bằng thuật toán, đã đối chiếu với bảng chia chuẩn. Thì hiển thị theo level: '+allowed.map(t => TL[t]).join(', ')+'.</p>'+
+   '<div class="row" style="margin-bottom:10px"><button class="btn small '+(mode==='table'?'':'ghost')+'" data-act="vmode" data-m="table">Bảng chia</button><button class="btn small '+(mode==='drill'?'':'ghost')+'" data-act="vmode" data-m="drill">Luyện chia</button></div>';
+  if(mode === 'drill'){
+    if(!S.vd) S.vd = newDrill();
+    const d = S.vd;
+    h += '<div class="card"><p class="muted">Điểm: '+d.ok+' / '+d.n+'</p><h3>'+esc(d.v.inf)+' <span class="muted">('+esc(d.v.vi)+')</span></h3><p><b>'+esc(TL[d.t])+'</b> · ngôi <b>'+esc(P[d.p])+'</b></p>'+
+      '<input id="vans" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ dạng chia (có dấu)" '+(d.res?'disabled':'')+' value="'+esc(d.val||'')+'">'+
+      '<div class="row" style="margin-top:8px">'+(d.res ? '<button class="btn" data-act="vnext">Câu tiếp</button>' : '<button class="btn" data-act="vcheck">Kiểm tra</button><button class="btn ghost" data-act="vskip">Bỏ qua</button>')+'</div>'+
+      (d.res ? '<p class="'+(d.res.c?'ok':'bad')+'" style="margin-top:8px">'+d.res.msg+'</p>'+(d.v.ex?'<p class="muted">Ví dụ: <i>'+esc(d.v.ex)+'</i></p>':'') : '')+'</div>';
+  } else {
+    h += '<input id="vq" class="inp" placeholder="Tìm động từ (tiếng Tây Ban Nha hoặc nghĩa)…" value="'+esc(S.vq||'')+'" style="margin-bottom:10px">';
+    h += list.map(v => { const c = window.conjugate(v);
+      return '<details class="card"><summary><b>'+esc(v.inf)+'</b> — '+esc(v.vi)+' <span class="pill">'+esc(v.lv)+'</span></summary>'+
+        '<p class="muted">Gerundio: <b>'+esc(c.gerundio[0])+'</b> · Participio: <b>'+esc(c.participio[0])+'</b> · Imperativo tú: <b>'+esc(c.imperativo[0])+'</b></p>'+
+        '<div style="overflow:auto"><table class="t"><tr><th>Ngôi</th>'+allowed.map(t => '<th>'+esc(TL[t])+'</th>').join('')+'</tr>'+
+        P.map((p,i) => '<tr><td>'+esc(p)+'</td>'+allowed.map(t => '<td>'+esc(c[t][i])+'</td>').join('')+'</tr>').join('')+'</table></div>'+
+        (v.ex?'<p><i>'+esc(v.ex)+'</i></p>':'')+'</details>'; }).join('') || '<p class="muted">Không tìm thấy.</p>';
+  }
+  m.innerHTML = h;
+  const qi = $('#vq'); if(qi){ qi.addEventListener('input', () => { S.vq = qi.value; const pos = qi.selectionStart; verbs(m); const n = $('#vq'); n.focus(); n.setSelectionRange(pos,pos); }); }
+  const va = $('#vans'); if(va && !S.vd.res){ va.focus(); va.addEventListener('keydown', e => { if(e.key === 'Enter') verbCheck(); }); }
+}
+function newDrill(prev){
+  const V = (window.VERBS||[]).filter(v => LV.indexOf(v.lv) <= LV.indexOf(S.lvl)), tl = window.VERB_TLV[S.lvl];
+  const v = V[Math.floor(Math.random()*V.length)], t = tl[Math.floor(Math.random()*tl.length)], p = Math.floor(Math.random()*6);
+  return {v, t, p, ok: prev ? prev.ok : 0, n: prev ? prev.n : 0, res: null, val: ''};
+}
+function verbCheck(){
+  const d = S.vd, inp = $('#vans'); if(!d || d.res) return;
+  const ans = (inp ? inp.value : '').trim().toLowerCase(), right = window.conjugate(d.v)[d.t][d.p].toLowerCase();
+  const strip = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  d.val = ans; d.n++;
+  if(ans === right){ d.ok++; d.res = {c:true, msg:'✔ Đúng: '+esc(right)}; }
+  else if(ans && strip(ans) === strip(right)){ d.res = {c:false, msg:'Gần đúng — thiếu/sai dấu. Đáp án: <b>'+esc(right)+'</b>'}; }
+  else d.res = {c:false, msg:'✘ Đáp án: <b>'+esc(right)+'</b>'};
+  addHist({skill:'verbs', c: d.res.c ? 1 : 0, n: 1, taskId: 'verb_'+d.v.inf+'_'+d.t});
+  verbs($('#main'));
+}
+
+/* ---------- SYLLABUS ---------- */
+function syllabus(m){
+  const SY = (window.SYLLABUS || {})[S.lvl] || [];
+  const tabName = {grammar:'Ngữ pháp', vocab:'Từ vựng', verbs:'Chia động từ', speaking:'Nói', writing:'Viết', reading:'Đọc', listening:'Nghe'};
+  m.innerHTML = '<h2>Giáo trình theo chủ đề · '+S.lvl+'</h2><p class="muted">Bản đồ nội dung theo tiến trình của các giáo trình ELE phổ biến (A2, B1…): mỗi chủ đề kèm chức năng giao tiếp và ngữ pháp cần nắm, cùng nút nhảy tới phần luyện tương ứng trong app. Đây là bản tóm tắt tự soạn, không sao chép sách.</p>'+
+    SY.map((u,i) => '<div class="card"><h3>'+(i+1)+'. '+esc(u.t)+'</h3><p><b>Chức năng:</b> '+esc(u.fn)+'</p><p><b>Ngữ pháp:</b> '+esc(u.gr)+'</p><button class="btn small ghost" data-go="'+u.go+'">Luyện: '+esc(tabName[u.go]||u.go)+'</button></div>').join('');
+}
+
 /* ---------- EVENTS ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-lv],[data-v],[data-go],[data-act]'); if(!t) return;
@@ -496,6 +552,10 @@ document.addEventListener('click', e => {
   else if(a === 'startAll'){ startSession(t.dataset.skill, examSubset(t.dataset.skill), {timed:true}); }
   else if(a === 'nextTodo'){ const sk = t.dataset.skill, doneIds = new Set(hist.filter(h => h.lvl === S.lvl && h.skill === sk && h.taskId).map(h => h.taskId)); const task = L()[sk].find(x => !doneIds.has(x.id)); if(!task){ alert_('Bạn đã làm hết các bài ở mục này. Hãy tạo đề ngẫu nhiên để làm lại!'); } else startSession(sk, [task], {timed:false}); }
   else if(a === 'cread'){ const id = t.dataset.id, r = store.get('cread', {}); r[id] = !r[id]; store.set('cread', r); const y = window.scrollY; culture($('#main')); window.scrollTo(0,y); }
+  else if(a === 'vmode'){ S.vmode = t.dataset.m; S.vd = null; verbs($('#main')); }
+  else if(a === 'vcheck'){ verbCheck(); }
+  else if(a === 'vskip'){ S.vd.n++; S.vd.res = {c:false, msg:'Đáp án: <b>'+esc(window.conjugate(S.vd.v)[S.vd.t][S.vd.p])+'</b>'}; verbs($('#main')); }
+  else if(a === 'vnext'){ S.vd = newDrill(S.vd); verbs($('#main')); }
   else if(a === 'cfilter'){ S.cf = t.dataset.f; culture($('#main')); }
   else if(a === 'cspeak'){ const c = window.CULTURE.find(x => x.id === t.dataset.id); if(c) speakLines([c.es]); }
   else if(a === 'cstop'){ stopSpeak(); }

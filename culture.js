@@ -36,7 +36,7 @@ C('custom','España','Las doce uvas de Nochevieja','A2',
 C('custom','España','Los castells: torres humanas de Cataluña','B1',
  'En Cataluña existe una tradición espectacular: los «castells», torres humanas que pueden alcanzar diez pisos de altura. Las personas de la base forman la «pinya», un grupo compacto que sostiene todo el peso. Encima suben los más ligeros y, al final, un niño o una niña, el «enxaneta», corona la torre y saluda. La confianza y el trabajo en equipo son esenciales. La UNESCO reconoció los castells como Patrimonio Inmaterial en 2010.',
  'Castells: tháp người ở Catalonia, có thể cao đến 10 tầng. Đáy gọi là “pinya”, đỉnh là em bé “enxaneta”. Đòi hỏi tin tưởng và đồng đội. UNESCO công nhận 2010.',
- 'la torre=ngọn tháp;sostener=chống đỡ;el peso=trọng lượ;ligero=nhẹ;coronar=lên tới đỉnh');
+ 'la torre=ngọn tháp;sostener=chống đỡ;el peso=trọng lượng;ligero=nhẹ;coronar=lên tới đỉnh');
 C('story','España','El Camino de Santiago','B1',
  'Desde hace más de mil años, personas de todo el mundo recorren a pie el Camino de Santiago hasta la catedral de Santiago de Compostela, en Galicia, donde se venera la tumba del apóstol Santiago. El «Camino Francés», el más conocido, tiene unos ochocientos kilómetros. Los peregrinos llevan una concha como símbolo y duermen en albergues baratos. Hoy muchos no caminan por motivos religiosos, sino para desconectar, hacer amigos o reflexionar.',
  'Camino de Santiago: hành trình hành hương hơn 1.000 năm đến thánh đường Santiago de Compostela (Galicia). Camino Francés dài ~800 km. Người đi mang vỏ sò, ngủ ở nhà trọ rẻ; ngày nay nhiều người đi để thư giãn, kết bạn.',
